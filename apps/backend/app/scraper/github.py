@@ -16,6 +16,7 @@ Rate-limit strategy
 """
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import logging
 import re
@@ -118,12 +119,14 @@ class GitHubSource(BaseSource):
         if data is None:
             return []
 
-        # Filter tree entries to paths ending in "/SKILL.md"
+        # Filter tree entries to regular files ending in "/SKILL.md"
+        # Git symlinks also have type=="blob" with mode=="120000" — skip them.
         tree = data.get("tree", [])
         skill_paths = [
             entry
             for entry in tree
             if entry.get("type") == "blob"
+            and entry.get("mode") != "120000"
             and entry.get("path", "").endswith("/SKILL.md")
         ]
 
@@ -131,21 +134,24 @@ class GitHubSource(BaseSource):
             logger.debug("No SKILL.md files found in %s@%s", repo, branch)
             return []
 
-        records: list[SkillRecord] = []
         # Resolve the actual commit SHA for this branch
         ref_data = await self._get_json(
             client, f"{self._api_base}/repos/{repo}/commits/{branch}"
         )
         commit_sha = (ref_data or {}).get("sha", branch)
 
-        for entry in skill_paths:
+        # Fetch SKILL.md files concurrently with bounded concurrency
+        sem = asyncio.Semaphore(15)
+
+        async def _build_record(entry: dict) -> SkillRecord | None:
             path = entry["path"]  # e.g. ".claude/skills/git-commit/SKILL.md"
             folder_path = str(PurePosixPath(path).parent)  # strip /SKILL.md
             folder_name = PurePosixPath(folder_path).name  # last component
 
-            content = await self._fetch_file_content(client, repo, path, commit_sha)
+            async with sem:
+                content = await self._fetch_file_content(client, repo, path, commit_sha)
             if content is None:
-                continue
+                return None
 
             fm = _parse_frontmatter(content)
             if not fm:
@@ -155,12 +161,15 @@ class GitHubSource(BaseSource):
                     "No/malformed frontmatter in %s/%s — using defaults", repo, path
                 )
 
-            name = fm.get("name") or _kebab_to_title(folder_name)
-            description = fm.get("description")
+            name = str(fm.get("name") or _kebab_to_title(folder_name))
+            raw_desc = fm.get("description")
+            description = str(raw_desc) if raw_desc is not None else None
             # tags can be a list or a comma-separated string in the wild
             raw_tags = fm.get("tags", [])
             if isinstance(raw_tags, str):
                 raw_tags = [t.strip() for t in raw_tags.split(",") if t.strip()]
+            elif not isinstance(raw_tags, list):
+                raw_tags = []
             tags = [str(t) for t in raw_tags]
 
             ch = _sha256(content)
@@ -168,23 +177,22 @@ class GitHubSource(BaseSource):
                 f"https://github.com/{repo}/tree/{commit_sha}/{folder_path}"
             )
 
-            records.append(
-                SkillRecord(
-                    name=name,
-                    folder_name=folder_name,
-                    description=description,
-                    tags=tags,
-                    source="github",
-                    source_url=source_url,
-                    repo=repo,
-                    repo_path=folder_path,
-                    commit_sha=commit_sha,
-                    skill_md=content,
-                    content_hash=ch,
-                )
+            return SkillRecord(
+                name=name,
+                folder_name=folder_name,
+                description=description,
+                tags=tags,
+                source="github",
+                source_url=source_url,
+                repo=repo,
+                repo_path=folder_path,
+                commit_sha=commit_sha,
+                skill_md=content,
+                content_hash=ch,
             )
 
-        return records
+        maybe_records = await asyncio.gather(*(_build_record(e) for e in skill_paths))
+        return [r for r in maybe_records if r is not None]
 
     async def _fetch_file_content(
         self,

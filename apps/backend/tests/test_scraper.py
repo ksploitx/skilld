@@ -215,6 +215,38 @@ async def test_github_source_no_skills_in_repo(tmp_path):
     assert records == []
 
 
+@pytest.mark.asyncio
+async def test_github_source_skips_symlink_blobs(tmp_path):
+    """Git symlinks (mode 120000) ending in /SKILL.md are ignored."""
+    sources_yaml = tmp_path / "sources.yaml"
+    sources_yaml.write_text(
+        f"repos:\n  - repo: {REPO}\n    branch: {BRANCH}\n"
+    )
+
+    real_path = ".claude/skills/git-commit/SKILL.md"
+    symlink_path = ".gemini/skills/git-commit/SKILL.md"
+    tree_payload = {
+        "tree": [
+            {"type": "blob", "mode": "100644", "path": real_path, "sha": "abc"},
+            {"type": "blob", "mode": "120000", "path": symlink_path, "sha": "def"},
+        ]
+    }
+    mock_responses = {
+        TREE_URL: (200, tree_payload),
+        COMMIT_URL: (200, _make_commit_response(COMMIT_SHA)),
+        f"{RAW_BASE}/{real_path}": (200, VALID_SKILL_MD),
+    }
+
+    source = GitHubSource(sources_path=str(sources_yaml))
+
+    with patch("httpx.AsyncClient") as MockClient:
+        MockClient.return_value = _make_mock_client(mock_responses)
+        records = await source.fetch_skills()
+
+    assert len(records) == 1
+    assert records[0].repo_path == ".claude/skills/git-commit"
+
+
 # ---------------------------------------------------------------------------
 # Upsert logic: unchanged hash → skipped
 # ---------------------------------------------------------------------------
