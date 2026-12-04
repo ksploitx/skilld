@@ -1,50 +1,37 @@
 # Curated GitHub repositories to scan for SKILL.md files.
 #
-# Selection criteria:
-#   1. anthropics/claude-code  — Official Claude Code repo. Contains bundled
-#      example skills; also the canonical format reference.
-#   2. anthropics/anthropic-cookbook  — Official Anthropic prompts cookbook;
-#      community ports skills from here frequently.
-#   3. simonw/llm  — Popular LLM CLI tool; large community, many contributed
-#      SKILL.md-format prompts migrated by early adopters.
-#   4. BuilderIO/ai-shell  — AI-powered shell-command assistant; overlapping
-#      audience, several published Claude Code skills in the wild.
-#   5. nicholasgasior/claude-code-skills  — Dedicated community skills
-#      collection specifically targeting Claude Code's SKILL.md format.
-#
 # Each entry:
 #   repo:        "owner/repo"
 #   branch:      default branch to scan (main/master)
 #   description: why it's in the list (not used at runtime)
 
 repos:
-  - repo: anthropics/claude-code
+  - repo: anthropics/skills
     branch: main
     description: >
-      Official Claude Code repo. Contains bundled example skills
-      and is the canonical SKILL.md format reference.
+      Official Anthropic skills repository (pdf, docx, claude-api,
+      webapp-testing, frontend-design, mcp-builder, etc.).
 
-  - repo: anthropics/anthropic-cookbook
+  - repo: anthropics/claude-cookbooks
     branch: main
     description: >
-      Official Anthropic prompts cookbook. Community ports skills
-      from here; high-quality, well-maintained.
+      Official Anthropic cookbooks repository (renamed from
+      anthropics/anthropic-cookbook). Contains custom Claude skills.
 
-  - repo: simonw/llm
+  - repo: Jeffallan/claude-skills
     branch: main
     description: >
-      Popular LLM CLI tool with a large community. Many SKILL.md
-      contributions from early Claude Code adopters.
+      Curated collection of 70+ full-stack developer skills (python-pro,
+      typescript-pro, react-expert, sql-pro, api-designer, test-master, etc.).
 
-  - repo: BuilderIO/ai-shell
+  - repo: obra/superpowers
     branch: main
     description: >
-      AI-powered shell-command assistant. Overlapping developer
-      audience with several published Claude Code skills in the wild.
+      Software engineering workflow skills (test-driven-development,
+      systematic-debugging, requesting-code-review, etc.).
 
-  - repo: nicholasgasior/claude-code-skills
+  - repo: alirezarezvani/claude-skills
     branch: main
     description: >
-      Dedicated community skill collection specifically targeting
-      the Claude Code SKILL.md format. Best source for variety.
-
+      Broad community collection of engineering and workflow skills
+      (docker-development, commit-craft, git-worktree-manager, etc.).
