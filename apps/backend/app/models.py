@@ -18,7 +18,6 @@ import uuid
 from datetime import datetime, timezone
 
 from sqlalchemy import (
-    ARRAY,
     Column,
     DateTime,
     Enum,
@@ -27,7 +26,7 @@ from sqlalchemy import (
     Computed,
     text as sa_text,
 )
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.types import UserDefinedType
 
 from app.database import Base
