@@ -152,9 +152,7 @@ final class SkillStore {
                     try installFromBundle(skill)
                 } else {
                     let skillDir = try await downloader.download(skill: skill)
-                    // downloader returns the skill subdirectory; its grandparent is the temp root.
-                    let tempRoot = skillDir.deletingLastPathComponent()
-                        .deletingLastPathComponent()
+                    let tempRoot = GitHubDownloader.tempRoot(for: skillDir)
                     defer { try? FileManager.default.removeItem(at: tempRoot) }
                     try installer.installFromDirectory(skill: skill, sourceDir: skillDir)
                 }
@@ -194,8 +192,7 @@ final class SkillStore {
                     try installFromBundle(skill)
                 } else {
                     let skillDir = try await downloader.download(skill: skill)
-                    let tempRoot = skillDir.deletingLastPathComponent()
-                        .deletingLastPathComponent()
+                    let tempRoot = GitHubDownloader.tempRoot(for: skillDir)
                     defer { try? FileManager.default.removeItem(at: tempRoot) }
                     try installer.installFromDirectory(skill: skill, sourceDir: skillDir)
                 }
@@ -237,14 +234,8 @@ final class SkillStore {
               let data = try? Data(contentsOf: url) else { return }
 
         // Bundled skills.json uses SkillSummary-shaped JSON (snake_case keys).
-        // The decoder in SkillsAPIClient uses convertFromSnakeCase, so mirror that here.
-        let dec = JSONDecoder()
-        dec.keyDecodingStrategy = .convertFromSnakeCase
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime]
-        dec.dateDecodingStrategy = .formatted(formatter)
-
-        if let summaries = try? dec.decode([SkillSummary].self, from: data) {
+        // Reuse the shared API JSONDecoder so CodingKeys & date formats stay aligned.
+        if let summaries = try? SkillsAPIClient.makeDecoder().decode([SkillSummary].self, from: data) {
             skills = summaries
         }
         // If decode fails, leave skills unchanged (may still have API results).

@@ -17,7 +17,7 @@ import Foundation
 
 /// Lightweight skill object returned in search results.
 /// Field-for-field match with backend SkillSummary schema.
-struct SkillSummary: Codable, Identifiable, Hashable {
+struct SkillSummary: Codable, Identifiable, Hashable, Sendable {
     let id: String            // UUID string
     let name: String
     let folderName: String    // e.g. "python-expert"
@@ -33,6 +33,15 @@ struct SkillSummary: Codable, Identifiable, Hashable {
     // Convenience: derive `folder` from `folderName` for compatibility
     // with the existing SkillInstaller API which uses `.folder`.
     var folder: String { folderName }
+
+    enum CodingKeys: String, CodingKey {
+        case id, name, description, tags, source, repo
+        case folderName = "folder_name"
+        case sourceURL = "source_url"
+        case repoPath = "repo_path"
+        case commitSha = "commit_sha"
+        case updatedAt = "updated_at"
+    }
 
     /// For offline fallback entries loaded from the bundled skills.json.
     static func bundled(folder: String, name: String, description: String, sourceURL: String) -> SkillSummary {
@@ -53,7 +62,7 @@ struct SkillSummary: Codable, Identifiable, Hashable {
 }
 
 /// Full skill detail — adds the raw SKILL.md content.
-struct SkillDetail: Codable {
+struct SkillDetail: Codable, Sendable {
     let id: String
     let name: String
     let folderName: String
@@ -67,10 +76,21 @@ struct SkillDetail: Codable {
     let skillMd: String
     let createdAt: Date
     let updatedAt: Date
+
+    enum CodingKeys: String, CodingKey {
+        case id, name, description, tags, source, repo
+        case folderName = "folder_name"
+        case sourceURL = "source_url"
+        case repoPath = "repo_path"
+        case commitSha = "commit_sha"
+        case skillMd = "skill_md"
+        case createdAt = "created_at"
+        case updatedAt = "updated_at"
+    }
 }
 
 /// Paginated search response envelope.
-struct SkillSearchResponse: Codable {
+struct SkillSearchResponse: Codable, Sendable {
     let results: [SkillSummary]
     let total: Int
     let limit: Int
@@ -79,13 +99,12 @@ struct SkillSearchResponse: Codable {
 
 // MARK: - API Client
 
-final class SkillsAPIClient {
+final class SkillsAPIClient: Sendable {
 
     // MARK: Properties
 
     private let session: URLSession
     private let baseURL: URL
-    private let decoder: JSONDecoder
 
     // MARK: Init
 
@@ -98,9 +117,10 @@ final class SkillsAPIClient {
     init(session: URLSession, baseURL: URL) {
         self.session = session
         self.baseURL = baseURL
+    }
 
+    static func makeDecoder() -> JSONDecoder {
         let dec = JSONDecoder()
-        dec.keyDecodingStrategy = .convertFromSnakeCase
         dec.dateDecodingStrategy = .custom { decoder in
             let container = try decoder.singleValueContainer()
             let string = try container.decode(String.self)
@@ -114,7 +134,7 @@ final class SkillsAPIClient {
             }
             throw DecodingError.dataCorruptedError(in: container, debugDescription: "Cannot decode date: \(string)")
         }
-        self.decoder = dec
+        return dec
     }
 
     // MARK: - Public API
@@ -177,7 +197,7 @@ final class SkillsAPIClient {
         }
 
         do {
-            return try decoder.decode(T.self, from: data)
+            return try Self.makeDecoder().decode(T.self, from: data)
         } catch let decodeError as DecodingError {
             throw APIError.decodingError(decodeError.localizedDescription)
         }
