@@ -8,11 +8,18 @@
 
 /* Begin PBXBuildFile section */
 		116147674D439DF5F172C5D0 /* SkillStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0405D29FFB3531A00EDBDDE /* SkillStore.swift */; };
+		14195B5CCBD82F0FF428EE54 /* APIConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A682BD0FAA730A91B497E0A /* APIConfig.swift */; };
 		1C40A887AAC705202B94D6D0 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01653FEB768E5C91E7A3816B /* ContentView.swift */; };
+		276254ED1100053621182C08 /* GitHubDownloaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB91E80D03AB8AE23440967F /* GitHubDownloaderTests.swift */; };
+		3A93E25D6CCFC501E7C98F1F /* GitHubDownloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70DA806B71F49BA3C137663D /* GitHubDownloader.swift */; };
+		4452AF53FEEBD34941E39103 /* APIError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A421DF90FE4C1E13E7D38B1 /* APIError.swift */; };
 		45035423532D93892D79D13E /* SkillInstallerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37E904479BAEC025BA560ED9 /* SkillInstallerTests.swift */; };
+		492FF851D3E3B344F1F0FFEB /* SkillsAPIClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03F53A84941C73136FC0D5A /* SkillsAPIClientTests.swift */; };
 		4DDB696D46DF3D415415D8B7 /* SkillEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C58276535ACB2E191839CD4 /* SkillEntry.swift */; };
+		4E24B01D95EA946B64F8EB6F /* MockURLProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C3931DB7B5B4A866DC6A4B3 /* MockURLProtocol.swift */; };
 		6D6BEC14DB916BC216A08B69 /* skilldApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18FA577D72B7B00C59E79AE0 /* skilldApp.swift */; };
 		D5360A445F99E53C8A29EC67 /* skills in Resources */ = {isa = PBXBuildFile; fileRef = 7CAEC334640AD6ED73A8CBDB /* skills */; };
+		DB4C25F264AFD7F5AB7369A8 /* SkillsAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3396ABBC06CDFF9D5A012B71 /* SkillsAPIClient.swift */; };
 		F75EADCFA707951C92CFF310 /* SkillInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8C59A11E6091C02A10981F7 /* SkillInstaller.swift */; };
 		FC977C19535629BC3A1529D4 /* skills.json in Resources */ = {isa = PBXBuildFile; fileRef = 6568C4A733BA7C77B5AC8442 /* skills.json */; };
 /* End PBXBuildFile section */
@@ -29,15 +36,22 @@
 
 /* Begin PBXFileReference section */
 		01653FEB768E5C91E7A3816B /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		0A682BD0FAA730A91B497E0A /* APIConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIConfig.swift; sourceTree = "<group>"; };
 		18FA577D72B7B00C59E79AE0 /* skilldApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = skilldApp.swift; sourceTree = "<group>"; };
 		1C58276535ACB2E191839CD4 /* SkillEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkillEntry.swift; sourceTree = "<group>"; };
+		3396ABBC06CDFF9D5A012B71 /* SkillsAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkillsAPIClient.swift; sourceTree = "<group>"; };
 		37E904479BAEC025BA560ED9 /* SkillInstallerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkillInstallerTests.swift; sourceTree = "<group>"; };
+		3C3931DB7B5B4A866DC6A4B3 /* MockURLProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockURLProtocol.swift; sourceTree = "<group>"; };
 		6568C4A733BA7C77B5AC8442 /* skills.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = skills.json; sourceTree = "<group>"; };
+		70DA806B71F49BA3C137663D /* GitHubDownloader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubDownloader.swift; sourceTree = "<group>"; };
 		7103E716697CED657F0FE19C /* skilld.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = skilld.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7A421DF90FE4C1E13E7D38B1 /* APIError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIError.swift; sourceTree = "<group>"; };
 		7CAEC334640AD6ED73A8CBDB /* skills */ = {isa = PBXFileReference; lastKnownFileType = folder; name = skills; path = Resources/skills; sourceTree = SOURCE_ROOT; };
 		A0405D29FFB3531A00EDBDDE /* SkillStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkillStore.swift; sourceTree = "<group>"; };
 		AB0BE8B57985754186A7B706 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		B8C59A11E6091C02A10981F7 /* SkillInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkillInstaller.swift; sourceTree = "<group>"; };
+		BB91E80D03AB8AE23440967F /* GitHubDownloaderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubDownloaderTests.swift; sourceTree = "<group>"; };
+		C03F53A84941C73136FC0D5A /* SkillsAPIClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkillsAPIClientTests.swift; sourceTree = "<group>"; };
 		CCE1E2AEDCD3511BC55B1C25 /* skilldTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = skilldTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		D9FB78EF852B2564B34DCD37 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -65,11 +79,15 @@
 		1F933E6534E9192CB170FFED /* skilld */ = {
 			isa = PBXGroup;
 			children = (
+				0A682BD0FAA730A91B497E0A /* APIConfig.swift */,
+				7A421DF90FE4C1E13E7D38B1 /* APIError.swift */,
 				01653FEB768E5C91E7A3816B /* ContentView.swift */,
+				70DA806B71F49BA3C137663D /* GitHubDownloader.swift */,
 				D9FB78EF852B2564B34DCD37 /* Info.plist */,
 				18FA577D72B7B00C59E79AE0 /* skilldApp.swift */,
 				1C58276535ACB2E191839CD4 /* SkillEntry.swift */,
 				B8C59A11E6091C02A10981F7 /* SkillInstaller.swift */,
+				3396ABBC06CDFF9D5A012B71 /* SkillsAPIClient.swift */,
 				A0405D29FFB3531A00EDBDDE /* SkillStore.swift */,
 			);
 			path = skilld;
@@ -87,8 +105,11 @@
 		E508D45C6D86C28799D0B22C /* skilldTests */ = {
 			isa = PBXGroup;
 			children = (
+				BB91E80D03AB8AE23440967F /* GitHubDownloaderTests.swift */,
 				AB0BE8B57985754186A7B706 /* Info.plist */,
+				3C3931DB7B5B4A866DC6A4B3 /* MockURLProtocol.swift */,
 				37E904479BAEC025BA560ED9 /* SkillInstallerTests.swift */,
+				C03F53A84941C73136FC0D5A /* SkillsAPIClientTests.swift */,
 			);
 			path = skilldTests;
 			sourceTree = "<group>";
@@ -186,10 +207,14 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				14195B5CCBD82F0FF428EE54 /* APIConfig.swift in Sources */,
+				4452AF53FEEBD34941E39103 /* APIError.swift in Sources */,
 				1C40A887AAC705202B94D6D0 /* ContentView.swift in Sources */,
+				3A93E25D6CCFC501E7C98F1F /* GitHubDownloader.swift in Sources */,
 				4DDB696D46DF3D415415D8B7 /* SkillEntry.swift in Sources */,
 				F75EADCFA707951C92CFF310 /* SkillInstaller.swift in Sources */,
 				116147674D439DF5F172C5D0 /* SkillStore.swift in Sources */,
+				DB4C25F264AFD7F5AB7369A8 /* SkillsAPIClient.swift in Sources */,
 				6D6BEC14DB916BC216A08B69 /* skilldApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -198,7 +223,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				276254ED1100053621182C08 /* GitHubDownloaderTests.swift in Sources */,
+				4E24B01D95EA946B64F8EB6F /* MockURLProtocol.swift in Sources */,
 				45035423532D93892D79D13E /* SkillInstallerTests.swift in Sources */,
+				492FF851D3E3B344F1F0FFEB /* SkillsAPIClientTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

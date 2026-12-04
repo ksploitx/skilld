@@ -11,12 +11,18 @@
 // Then set MockURLProtocol.requestHandler before each test.
 
 import Foundation
+import os
 
 final class MockURLProtocol: URLProtocol {
 
+    private static let handlerLock = OSAllocatedUnfairLock<(@Sendable (URLRequest) throws -> (HTTPURLResponse, Data?))?>(initialState: nil)
+
     /// Set this in each test before making a request.
     /// Return `(response, data)` or throw to simulate a network error.
-    static var requestHandler: ((URLRequest) throws -> (HTTPURLResponse, Data?))?
+    static var requestHandler: (@Sendable (URLRequest) throws -> (HTTPURLResponse, Data?))? {
+        get { handlerLock.withLock { $0 } }
+        set { handlerLock.withLock { $0 = newValue } }
+    }
 
     // MARK: URLProtocol
 

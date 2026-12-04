@@ -218,10 +218,44 @@ final class GitHubDownloaderTests: XCTestCase {
         let summary = makeSummary(repo: "owner/test-repo", repoPath: "my-skill", commitSha: "abc123")
 
         let resultDir = try await downloader.download(skill: summary)
-        defer { try? FileManager.default.removeItem(at: resultDir.deletingLastPathComponent().deletingLastPathComponent()) }
+        defer { try? FileManager.default.removeItem(at: GitHubDownloader.tempRoot(for: resultDir)) }
 
         // Verify SKILL.md is present
         XCTAssertTrue(FileManager.default.fileExists(atPath: resultDir.appendingPathComponent("SKILL.md").path))
+    }
+
+    func test_download_nestedRepoPath_cleansUpEntireTempRoot() async throws {
+        let archiveRoot = tempDir.appendingPathComponent("nested-archive-root", isDirectory: true)
+        let rootDir = archiveRoot.appendingPathComponent("claude-skills-abc123", isDirectory: true)
+        let nestedPath = "engineering/docker-development/skills/docker-development"
+        let skillSubDir = rootDir.appendingPathComponent(nestedPath, isDirectory: true)
+        try FileManager.default.createDirectory(at: skillSubDir, withIntermediateDirectories: true)
+        try "---\ndescription: Docker.\n---\nHello\n"
+            .write(to: skillSubDir.appendingPathComponent("SKILL.md"), atomically: true, encoding: .utf8)
+
+        let tarFile = tempDir.appendingPathComponent("nested.tar.gz")
+        try createTarGz(from: rootDir, to: tarFile)
+        let tarData = try Data(contentsOf: tarFile)
+
+        MockURLProtocol.requestHandler = { request in
+            let response = HTTPURLResponse(
+                url: request.url!,
+                statusCode: 200,
+                httpVersion: "HTTP/1.1",
+                headerFields: ["Content-Type": "application/x-gzip"]
+            )!
+            return (response, tarData)
+        }
+
+        let session = MockURLProtocol.makeSession()
+        let downloader = GitHubDownloader(session: session)
+        let summary = makeSummary(repo: "alirezarezvani/claude-skills", repoPath: nestedPath, commitSha: "abc123")
+
+        let resultDir = try await downloader.download(skill: summary)
+        let tempRoot = GitHubDownloader.tempRoot(for: resultDir)
+        XCTAssertTrue(tempRoot.lastPathComponent.hasPrefix("skilld-dl-"))
+        try FileManager.default.removeItem(at: tempRoot)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: tempRoot.path))
     }
 
     func test_download_networkDropMidway_noPartialFolder() async throws {
@@ -325,79 +359,18 @@ final class GitHubDownloaderTests: XCTestCase {
     }
 }
 
-// MARK: - Test hook to access private validation methods
+// MARK: - Test hook to access internal validation methods
 
-/// Exposes private GitHubDownloader methods for unit testing.
-/// This avoids full download mocking for validation-only tests.
+/// Exposes internal GitHubDownloader validation methods to unit tests without duplicating logic.
 struct GitHubDownloader_TestHook {
     private let downloader = GitHubDownloader()
 
     func callValidate(_ dir: URL) throws {
-        // Mirror of the private validateSkillDirectory — we test via the
-        // actual file contents so this re-implements the check for test exposure.
-        // We use a fresh GitHubDownloader instance and call download() with
-        // a file:// URL mock. Instead, we directly mirror the validation logic
-        // for test isolation:
-        try validateSkillDirectory(dir)
+        try downloader.validateSkillDirectory(dir)
     }
 
     func callValidateHost(_ url: URL) throws {
-        guard let host = url.host, APIConfig.allowedGitHubHosts.contains(host) else {
-            throw GitHubDownloaderError.disallowedHost(url.host ?? "(no host)")
-        }
-    }
-
-    // MARK: - Mirrored validation logic for testing
-
-    private func validateSkillDirectory(_ dir: URL) throws {
-        let fm = FileManager.default
-        guard let enumerator = fm.enumerator(
-            at: dir,
-            includingPropertiesForKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey],
-            options: [.skipsHiddenFiles]
-        ) else {
-            throw GitHubDownloaderError.extractionFailed("Cannot enumerate skill directory")
-        }
-
-        var foundSkillMd = false
-        var totalBytes = 0
-        var fileCount = 0
-
-        for case let fileURL as URL in enumerator {
-            let relativePath = fileURL.path.replacingOccurrences(of: dir.path + "/", with: "")
-
-            guard !relativePath.contains("..") else {
-                throw GitHubDownloaderError.pathTraversal(relativePath)
-            }
-            guard !relativePath.hasPrefix("/") else {
-                throw GitHubDownloaderError.pathTraversal(relativePath)
-            }
-
-            let resourceValues = try fileURL.resourceValues(forKeys: [.isSymbolicLinkKey, .isRegularFileKey, .fileSizeKey])
-            if resourceValues.isSymbolicLink == true {
-                throw GitHubDownloaderError.symlinkDetected(relativePath)
-            }
-            guard resourceValues.isRegularFile == true else { continue }
-
-            fileCount += 1
-            if fileCount > APIConfig.maxSkillFileCount {
-                throw GitHubDownloaderError.tooManyFiles(countFound: fileCount)
-            }
-
-            let fileSize = resourceValues.fileSize ?? 0
-            totalBytes += fileSize
-            if totalBytes > APIConfig.maxSkillSizeBytes {
-                throw GitHubDownloaderError.tooLarge(bytesFound: totalBytes)
-            }
-
-            if relativePath == "SKILL.md" {
-                foundSkillMd = true
-            }
-        }
-
-        if !foundSkillMd {
-            throw GitHubDownloaderError.skillMdMissing
-        }
+        try downloader.validateHost(url)
     }
 }
 

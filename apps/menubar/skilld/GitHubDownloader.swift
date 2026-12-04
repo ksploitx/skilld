@@ -69,7 +69,7 @@ enum GitHubDownloaderError: Error, LocalizedError {
 /// // tempDir now contains the validated skill folder.
 /// // Pass it to SkillInstaller.installFromDirectory(_:sourceDir:).
 /// ```
-final class GitHubDownloader {
+final class GitHubDownloader: Sendable {
 
     // MARK: Properties
 
@@ -166,6 +166,20 @@ final class GitHubDownloader {
         return skillSubdir
     }
 
+    /// Walk up from a `skillSubdir` returned by `download(skill:)` to find the
+    /// `skilld-dl-*` temporary root directory so the caller can remove the entire
+    /// downloaded archive and extracted tree regardless of `repoPath` depth.
+    static func tempRoot(for skillSubdir: URL) -> URL {
+        var current = skillSubdir
+        while current.path != "/" {
+            if current.lastPathComponent.hasPrefix("skilld-dl-") {
+                return current
+            }
+            current = current.deletingLastPathComponent()
+        }
+        return skillSubdir.deletingLastPathComponent().deletingLastPathComponent()
+    }
+
     // MARK: - Private: URL building
 
     private func buildTarballURL(repo: String, commitSha: String) throws -> URL {
@@ -181,7 +195,7 @@ final class GitHubDownloader {
         return url
     }
 
-    private func validateHost(_ url: URL) throws {
+    func validateHost(_ url: URL) throws {
         guard let host = url.host, APIConfig.allowedGitHubHosts.contains(host) else {
             throw GitHubDownloaderError.disallowedHost(url.host ?? "(no host)")
         }
@@ -284,11 +298,22 @@ final class GitHubDownloader {
     // MARK: - Private: Validation
 
     /// Validate the extracted skill directory before it touches ~/.claude/skills/.
-    private func validateSkillDirectory(_ dir: URL) throws {
+    func validateSkillDirectory(_ dir: URL) throws {
         let fm = FileManager.default
+        // Canonicalise root directory with POSIX realpath (e.g. /var -> /private/var on macOS)
+        // because FileManager.enumerator yields /private/var paths even when given /var.
+        let canonicalRoot: String
+        if let ptr = realpath(dir.path, nil) {
+            canonicalRoot = String(cString: ptr)
+            free(ptr)
+        } else {
+            canonicalRoot = dir.path
+        }
+        let resolvedDir = URL(fileURLWithPath: canonicalRoot, isDirectory: true)
+        let basePrefix = resolvedDir.path.hasSuffix("/") ? resolvedDir.path : resolvedDir.path + "/"
 
         guard let enumerator = fm.enumerator(
-            at: dir,
+            at: resolvedDir,
             includingPropertiesForKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey],
             options: [.skipsHiddenFiles]
         ) else {
@@ -300,7 +325,10 @@ final class GitHubDownloader {
         var fileCount = 0
 
         for case let fileURL as URL in enumerator {
-            let relativePath = fileURL.path.replacingOccurrences(of: dir.path + "/", with: "")
+            guard fileURL.path.hasPrefix(basePrefix) else {
+                throw GitHubDownloaderError.pathTraversal(fileURL.path)
+            }
+            let relativePath = String(fileURL.path.dropFirst(basePrefix.count))
 
             // 1. No path traversal
             guard !relativePath.contains("..") else {
