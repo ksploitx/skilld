@@ -40,4 +40,3 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
 # Not a source of truth: safe to flush at any time.
 # ---------------------------------------------------------------------------
 redis_client = redis.from_url(_settings.redis_url, decode_responses=True)
-
